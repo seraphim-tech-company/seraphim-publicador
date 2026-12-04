@@ -1,0 +1,352 @@
+<title>Mapa da automação Seraphim</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Conceito: planta de uma fábrica de conteúdo. Fundo grafite da marca, ouro só para decisões humanas;
+   cada tipo de etapa tem uma cor própria e o resto é neutro. Esquema escuro de origem, claro como alternativa. */
+:root {
+  --bg: #0c0d10; --band: #14161b; --surface: #1b1e25; --ink: #eceae4; --muted: #a0a4ae; --edge: #7c8290; --rule: #2a2e37;
+  --gold: #f5a623; --blue: #7aa6ff; --violet: #b9a5ff; --teal: #4adcc0; --coral: #ff8a74; --neutral: #a4a9b5;
+  --ok: #4adcc0; --warn: #f5a623;
+  --font-d: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-b: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-m: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f4f6; --band: #e8eaee; --surface: #ffffff; --ink: #14161a; --muted: #565c68; --edge: #667082; --rule: #d3d6dd;
+    --gold: #b36a00; --blue: #2c59d1; --violet: #6a4bd4; --teal: #0a8671; --coral: #c3412c; --neutral: #5a6070;
+    --ok: #0a8671; --warn: #b36a00; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f3f4f6; --band: #e8eaee; --surface: #ffffff; --ink: #14161a; --muted: #565c68; --edge: #667082; --rule: #d3d6dd;
+  --gold: #b36a00; --blue: #2c59d1; --violet: #6a4bd4; --teal: #0a8671; --coral: #c3412c; --neutral: #5a6070;
+  --ok: #0a8671; --warn: #b36a00; color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-b); font-size: 15px; line-height: 1.55;
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 14px; }
+.eyebrow { font: 500 12px/1 var(--font-m); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 700 clamp(30px, 5vw, 48px)/1.05 var(--font-d); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+.lead { max-width: 68ch; color: var(--muted); margin: 0; font-size: 16px; }
+.state { display: inline-flex; align-items: center; gap: 10px; width: fit-content; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--warn); color: var(--warn); font: 600 13px/1 var(--font-b); }
+.state i { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); display: block; }
+
+/* faixa-resumo */
+.ribbon { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; counter-reset: s; }
+.ribbon li { background: var(--band); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 14px 16px; min-width: 0; display: grid; gap: 6px; align-content: start; }
+.ribbon b { font: 600 15px/1.2 var(--font-d); }
+.ribbon span { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.ribbon small { font: 500 11px/1 var(--font-m); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 980px) { .ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .ribbon { grid-template-columns: 1fr; } }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--kc); display: inline-block; }
+.legend .dash { width: 26px; border-top: 2px dashed var(--edge); display: inline-block; }
+.legend .solid { width: 26px; border-top: 2px solid var(--edge); display: inline-block; }
+
+.k-humano { --kc: var(--gold); } .k-auto { --kc: var(--blue); } .k-ia { --kc: var(--violet); }
+.k-render { --kc: var(--teal); } .k-ext { --kc: var(--coral); } .k-dado { --kc: var(--neutral); }
+
+/* mapa */
+.stage { border: 1px solid var(--rule); border-radius: 16px; background: var(--bg); overflow: hidden; }
+.tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-bottom: 1px solid var(--rule); background: var(--band); }
+.tools span { font-size: 13px; color: var(--muted); margin-right: auto; }
+.tools button { font: 600 13px/1 var(--font-b); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.tools button:hover { border-color: var(--edge); }
+.scroller { overflow: auto; max-height: 82vh; background: var(--bg); }
+#mapa { display: block; width: 1560px; height: auto; }
+#mapa text { font-family: var(--font-b); }
+.band { fill: var(--band); }
+.bandt { font: 700 13px var(--font-d) !important; letter-spacing: .05em; fill: var(--ink); }
+.bands { font: 500 11.5px var(--font-b) !important; fill: var(--muted); }
+.rowl { font: 600 10.5px var(--font-m) !important; letter-spacing: .1em; fill: var(--muted); }
+.node { cursor: pointer; outline: none; }
+.node .box { fill: var(--surface); stroke: var(--kc); stroke-width: 1.5; transition: fill .15s, stroke-width .15s; }
+.node:hover .box { stroke-width: 2.6; }
+.node.sel .box { fill: color-mix(in srgb, var(--kc) 14%, var(--surface)); stroke-width: 3; }
+.node:focus-visible .box { stroke-dasharray: 5 3; stroke-width: 3; }
+.node .tag { font: 600 10px var(--font-m) !important; letter-spacing: .1em; fill: var(--kc); }
+.node .title { font: 600 15px var(--font-d) !important; fill: var(--ink); }
+.node .sub { font: 400 12.2px var(--font-b) !important; fill: var(--muted); }
+.node .mono { font: 400 12.5px var(--font-m) !important; fill: var(--muted); }
+.edge { fill: none; stroke: var(--edge); stroke-width: 1.6; }
+.edge.dashed { stroke-dasharray: 6 5; }
+.setaf { fill: var(--edge); }
+.elabbg { fill: var(--bg); stroke: var(--rule); }
+.elab text { font: 600 11px var(--font-b) !important; fill: var(--muted); }
+
+/* painel de detalhe */
+.detail { position: sticky; bottom: 12px; z-index: 5; margin: 0 12px 12px; padding: 16px 18px; border-radius: 14px; background: var(--surface);
+  border: 1px solid var(--kc, var(--rule)); box-shadow: 0 8px 28px rgba(0,0,0,.28); display: grid; gap: 6px; }
+.detail .chip { font: 600 11px/1 var(--font-m); letter-spacing: .1em; color: var(--kc, var(--muted)); text-transform: uppercase; }
+.detail h2 { margin: 0; font: 600 20px/1.2 var(--font-d); }
+.detail p { margin: 0; max-width: 90ch; }
+.detail .files { font: 400 12.5px/1.5 var(--font-m); color: var(--muted); overflow-wrap: anywhere; }
+
+/* cartões finais */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.card { background: var(--band); border: 1px solid var(--rule); border-radius: 14px; padding: 18px 20px; min-width: 0; display: grid; gap: 10px; align-content: start; }
+.card h3 { margin: 0; font: 600 18px/1.2 var(--font-d); }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.card li { color: var(--ink); }
+.card li span { color: var(--muted); }
+.card.pausa { border-color: var(--warn); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+.kv dt { color: var(--muted); font-size: 13px; }
+.kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+code { font: 400 13px var(--font-m); background: var(--surface); border: 1px solid var(--rule); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Seraphim · Instagram e TikTok</div>
+    <h1>Mapa da automação</h1>
+    <p class="lead">Do tema do dia ao post publicado e à resposta no direct, em seis etapas e 44 pontos. Clique em qualquer caixa para ver o que ela faz e quais arquivos mexem nela.</p>
+    <div class="state"><i></i> Pausada desde 09/11/2026, a pedido do Pabllo</div>
+  </header>
+
+  <ol class="ribbon" aria-label="Resumo das etapas">
+    <li><small>1 · Entradas</small><b>Regras e direção</b><span>Fases, manuais de estilo, referências e histórico alimentam tudo.</span></li>
+    <li><small>2 · Planejamento</small><b>Roteiros do dia</b><span>Todo dia às 07:15 o Gemini pesquisa, escreve e revisa os próximos 3 dias.</span></li>
+    <li><small>3 · Produção</small><b>Vídeo e carrossel</b><span>Voz, trilha e Remotion para vídeos; HTML e Playwright para carrosséis.</span></li>
+    <li><small>4 · Aprovação</small><b>Telegram</b><span>Cada peça chega com ✅ e ❌. Sem resposta, nada sai.</span></li>
+    <li><small>5 · Publicação</small><b>Instagram e TikTok</b><span>No horário marcado, com trava contra post repetido.</span></li>
+    <li><small>6 · Depois</small><b>Direct e memória</b><span>Palavra-chave vira material no direct; o que saiu entra no histórico.</span></li>
+  </ol>
+
+  <section aria-label="Mapa de fluxo" class="stage">
+    <div class="tools">
+      <span>Caixas contínuas são o fluxo principal; tracejadas são exceções ou caminhos paralelos.</span>
+      <button type="button" id="menos" aria-label="Diminuir o mapa">−</button>
+      <button type="button" id="mais" aria-label="Aumentar o mapa">+</button>
+      <button type="button" id="ajustar">Ajustar à tela</button>
+    </div>
+    <div class="scroller" id="scroller">
+<svg id="mapa" viewBox="0 0 1920 1808" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa de fluxo da automação Seraphim">
+<defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 Z" class="setaf"/></marker></defs>
+<rect x="8" y="30" width="1904" height="168" rx="16" class="band"/>
+<text x="22" y="58" class="bandt">1 · ENTRADAS</text>
+<text x="22" y="76" class="bands">o que alimenta tudo</text>
+<rect x="8" y="218" width="1904" height="168" rx="16" class="band"/>
+<text x="22" y="246" class="bandt">2 · PLANEJAMENTO</text>
+<text x="22" y="264" class="bands">todo dia às 07:15</text>
+<rect x="8" y="406" width="1904" height="302" rx="16" class="band"/>
+<text x="22" y="434" class="bandt">3 · PRODUÇÃO</text>
+<text x="22" y="452" class="bands">pedido vira peça pronta</text>
+<text x="22" y="494.0" class="rowl">VÍDEO</text>
+<text x="22" y="628.0" class="rowl">CARROSSEL</text>
+<text x="22" y="642.0" class="rowl">CINEMA</text>
+<rect x="8" y="728" width="1904" height="84" rx="16" class="band"/>
+<text x="22" y="756" class="bandt">FILA</text>
+<text x="22" y="774" class="bands">pronto e aguardando</text>
+<rect x="8" y="832" width="1904" height="302" rx="16" class="band"/>
+<text x="22" y="860" class="bandt">4 · APROVAÇÃO</text>
+<text x="22" y="878" class="bands">de hora em hora</text>
+<rect x="8" y="1154" width="1904" height="302" rx="16" class="band"/>
+<text x="22" y="1182" class="bandt">5 · PUBLICAÇÃO</text>
+<text x="22" y="1200" class="bands">só o que foi aprovado</text>
+<rect x="8" y="1476" width="1904" height="302" rx="16" class="band"/>
+<text x="22" y="1504" class="bandt">6 · DEPOIS DE PUBLICAR</text>
+<text x="22" y="1522" class="bands">o ciclo se fecha</text>
+<g class="node k-dado fila" tabindex="0" role="button" data-id="FILA"><rect x="190" y="742" width="1652" height="56" rx="10" class="box"/><text x="206" y="766" class="tag">FILA · UMA PASTA POR PEÇA</text><text x="206" y="786" class="mono">fila/AAAA-MM-DD_HHMM_nome/  →  item.json (tipo, legenda, quando) + video.mp4 ou slide-01.jpg…</text></g>
+<path d="M642.0,122.0 L670.0,122.0" class="edge dashed" marker-end="url(#seta)"/>
+<path d="M296.0,174.0 L296.0,258.0" class="edge" marker-end="url(#seta)"/>
+<path d="M776.0,174.0 L776.0,258.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1016.0,174.0 L1016.0,258.0" class="edge" marker-end="url(#seta)"/>
+<path d="M402.0,310.0 L430.0,310.0" class="edge" marker-end="url(#seta)"/>
+<path d="M642.0,310.0 L670.0,310.0" class="edge" marker-end="url(#seta)"/>
+<path d="M882.0,310.0 L910.0,310.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1122.0,310.0 L1150.0,310.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1362.0,310.0 L1390.0,310.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1602.0,310.0 L1630.0,310.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1496.0,362.0 L1496.0,388.0 Q1496.0,396.0 1488.0,396.0 L173.0,396.0 Q165.0,396.0 165.0,404.0 L165.0,490.0 Q165.0,498.0 173.0,498.0 L190.0,498.0" class="edge" marker-end="url(#seta)"/>
+<path d="M165.0,498.0 L165.0,624.0 Q165.0,632.0 173.0,632.0 L190.0,632.0" class="edge" marker-end="url(#seta)"/>
+<path d="M402.0,498.0 L430.0,498.0" class="edge" marker-end="url(#seta)"/>
+<path d="M642.0,498.0 L670.0,498.0" class="edge" marker-end="url(#seta)"/>
+<path d="M882.0,498.0 L910.0,498.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1122.0,498.0 L1150.0,498.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1362.0,498.0 L1390.0,498.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1602.0,498.0 L1630.0,498.0" class="edge dashed" marker-end="url(#seta)"/>
+<path d="M402.0,632.0 L430.0,632.0" class="edge" marker-end="url(#seta)"/>
+<path d="M642.0,632.0 L670.0,632.0" class="edge" marker-end="url(#seta)"/>
+<path d="M882.0,632.0 L910.0,632.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1496.0,550.0 L1496.0,742.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1016.0,684.0 L1016.0,742.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1256.0,684.0 L1256.0,742.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1736.0,550.0 L1736.0,742.0" class="edge dashed" marker-end="url(#seta)"/>
+<path d="M1362.0,122.0 L1858.0,122.0 Q1866.0,122.0 1866.0,130.0 L1866.0,762.0 Q1866.0,770.0 1858.0,770.0 L1842.0,770.0" class="edge" marker-end="url(#seta)"/>
+<path d="M296.0,798.0 L296.0,872.0" class="edge" marker-end="url(#seta)"/>
+<path d="M402.0,924.0 L430.0,924.0" class="edge" marker-end="url(#seta)"/>
+<path d="M642.0,924.0 L670.0,924.0" class="edge" marker-end="url(#seta)"/>
+<path d="M882.0,924.0 L910.0,924.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1122.0,924.0 L1150.0,924.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1016.0,976.0 L1016.0,1006.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1016.0,991.0 L783.5,991.0 Q776.0,991.0 776.0,998.5 L776.0,1006.0" class="edge dashed" marker-end="url(#seta)"/>
+<path d="M296.0,976.0 L296.0,1006.0" class="edge dashed" marker-end="url(#seta)"/>
+<path d="M1256.0,976.0 L1256.0,1136.0 Q1256.0,1144.0 1248.0,1144.0 L173.0,1144.0 Q165.0,1144.0 165.0,1152.0 L165.0,1238.0 Q165.0,1246.0 173.0,1246.0 L190.0,1246.0" class="edge" marker-end="url(#seta)"/>
+<path d="M402.0,1246.0 L430.0,1246.0" class="edge" marker-end="url(#seta)"/>
+<path d="M642.0,1246.0 L670.0,1246.0" class="edge" marker-end="url(#seta)"/>
+<path d="M882.0,1246.0 L910.0,1246.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1122.0,1246.0 L1150.0,1246.0" class="edge" marker-end="url(#seta)"/>
+<path d="M776.0,1298.0 L776.0,1305.5 Q776.0,1313.0 768.5,1313.0 L543.5,1313.0 Q536.0,1313.0 536.0,1320.5 L536.0,1328.0" class="edge dashed" marker-end="url(#seta)"/>
+<path d="M776.0,1298.0 L776.0,1516.0" class="edge" marker-end="url(#seta)"/>
+<path d="M882.0,1568.0 L910.0,1568.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1016.0,1620.0 L1016.0,1650.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1256.0,1298.0 L1256.0,1516.0" class="edge" marker-end="url(#seta)"/>
+<path d="M1362.0,1568.0 L1882.0,1568.0 Q1890.0,1568.0 1890.0,1560.0 L1890.0,20.0 Q1890.0,12.0 1882.0,12.0 L1024.0,12.0 Q1016.0,12.0 1016.0,20.0 L1016.0,70.0" class="edge dashed" marker-end="url(#seta)"/>
+<g class="elab"><rect x="802.1" y="387.0" width="56.8" height="17" rx="8" class="elabbg"/><text x="830.5" y="400.0" text-anchor="middle">pedidos</text></g>
+<g class="elab"><rect x="1688.4" y="637.0" width="95.2" height="17" rx="8" class="elabbg"/><text x="1736.0" y="650.0" text-anchor="middle">troca o vídeo</text></g>
+<g class="elab"><rect x="1569.6" y="113.0" width="88.8" height="17" rx="8" class="elabbg"/><text x="1614.0" y="126.0" text-anchor="middle">entra direto</text></g>
+<g class="elab"><rect x="1126.8" y="915.0" width="18.4" height="17" rx="8" class="elabbg"/><text x="1136.0" y="928.0" text-anchor="middle">✅</text></g>
+<g class="elab"><rect x="851.6" y="982.0" width="88.8" height="17" rx="8" class="elabbg"/><text x="896.0" y="995.0" text-anchor="middle">sem resposta</text></g>
+<g class="elab"><rect x="672.5" y="1135.0" width="76.0" height="17" rx="8" class="elabbg"/><text x="710.5" y="1148.0" text-anchor="middle">no horário</text></g>
+<g class="elab"><rect x="630.8" y="1304.0" width="50.4" height="17" rx="8" class="elabbg"/><text x="656.0" y="1317.0" text-anchor="middle">falhou</text></g>
+<g class="elab"><rect x="731.6" y="1398.0" width="88.8" height="17" rx="8" class="elabbg"/><text x="776.0" y="1411.0" text-anchor="middle">posts ativos</text></g>
+<g class="elab"><rect x="1218.0" y="1398.0" width="76.0" height="17" rx="8" class="elabbg"/><text x="1256.0" y="1411.0" text-anchor="middle">o que saiu</text></g>
+<g class="elab"><rect x="1420.4" y="3.0" width="159.2" height="17" rx="8" class="elabbg"/><text x="1500.0" y="16.0" text-anchor="middle">memória do dia seguinte</text></g>
+<g class="node k-dado" tabindex="0" role="button" data-id="E1" aria-label="Regras de fase"><rect x="190" y="70" width="212" height="104" rx="10" class="box"/><text x="204" y="91" class="tag">CONFIGURAÇÃO</text><text x="204" y="112" class="title">Regras de fase</text><text x="204" y="132" class="sub">planejamento.json:</text><text x="204" y="147" class="sub">horários e volume por dia</text><text x="204" y="162" class="sub">(vídeos e carrosséis)</text></g>
+<g class="node k-humano" tabindex="0" role="button" data-id="E2" aria-label="Referências do Pabllo"><rect x="430" y="70" width="212" height="104" rx="10" class="box"/><text x="444" y="91" class="tag">DIREÇÃO</text><text x="444" y="112" class="title">Referências do Pabllo</text><text x="444" y="132" class="sub">Links, prints e vídeos no</text><text x="444" y="147" class="sub">chat ou no Drive (ref-*)</text><text x="444" y="162" class="sub">só as aprovadas viram regra</text></g>
+<g class="node k-humano" tabindex="0" role="button" data-id="E3" aria-label="Manuais de estilo"><rect x="670" y="70" width="212" height="104" rx="10" class="box"/><text x="684" y="91" class="tag">DIREÇÃO</text><text x="684" y="112" class="title">Manuais de estilo</text><text x="684" y="132" class="sub">cortes.md, carrosseis.md,</text><text x="684" y="147" class="sub">paletas e direção</text><text x="684" y="162" class="sub">criativa (17/10)</text></g>
+<g class="node k-dado" tabindex="0" role="button" data-id="E4" aria-label="Histórico"><rect x="910" y="70" width="212" height="104" rx="10" class="box"/><text x="924" y="91" class="tag">MEMÓRIA</text><text x="924" y="112" class="title">Histórico</text><text x="924" y="132" class="sub">historico.json e imagens</text><text x="924" y="147" class="sub">usadas: nunca repete tema,</text><text x="924" y="162" class="sub">gancho nem imagem</text></g>
+<g class="node k-humano" tabindex="0" role="button" data-id="E5" aria-label="Semana montada à mão"><rect x="1150" y="70" width="212" height="104" rx="10" class="box"/><text x="1164" y="91" class="tag">MANUAL</text><text x="1164" y="112" class="title">Semana montada à mão</text><text x="1164" y="132" class="sub">Claude no VS Code gera as</text><text x="1164" y="147" class="sub">peças; enfileirar.py põe</text><text x="1164" y="162" class="sub">na fila (caminho paralelo)</text></g>
+<g class="node k-auto" tabindex="0" role="button" data-id="P1" aria-label="Vê horários livres"><rect x="190" y="258" width="212" height="104" rx="10" class="box"/><text x="204" y="279" class="tag">AUTOMÁTICO</text><text x="204" y="300" class="title">Vê horários livres</text><text x="204" y="320" class="sub">planejar.yml (cron 07:15)</text><text x="204" y="335" class="sub">olha 3 dias à frente e</text><text x="204" y="350" class="sub">acha os slots sem post</text></g>
+<g class="node k-ia" tabindex="0" role="button" data-id="P2" aria-label="Pesquisa ideias"><rect x="430" y="258" width="212" height="104" rx="10" class="box"/><text x="444" y="279" class="tag">GEMINI + GOOGLE</text><text x="444" y="300" class="title">Pesquisa ideias</text><text x="444" y="320" class="sub">12 ideias reais e recentes</text><text x="444" y="335" class="sub">de tecnologia, IA e</text><text x="444" y="350" class="sub">negócios, com a fonte</text></g>
+<g class="node k-ia" tabindex="0" role="button" data-id="P3" aria-label="Escreve os roteiros"><rect x="670" y="258" width="212" height="104" rx="10" class="box"/><text x="684" y="279" class="tag">GEMINI</text><text x="684" y="300" class="title">Escreve os roteiros</text><text x="684" y="320" class="sub">Lê os manuais; reveza</text><text x="684" y="335" class="sub">formato, funil e visual;</text><text x="684" y="350" class="sub">palavra-chave do material</text></g>
+<g class="node k-ia" tabindex="0" role="button" data-id="P4" aria-label="Revisão crítica"><rect x="910" y="258" width="212" height="104" rx="10" class="box"/><text x="924" y="279" class="tag">GEMINI</text><text x="924" y="300" class="title">Revisão crítica</text><text x="924" y="320" class="sub">2ª rodada por dia; valida</text><text x="924" y="335" class="sub">cenas e estrutura e corta</text><text x="924" y="350" class="sub">repetição de gancho</text></g>
+<g class="node k-auto" tabindex="0" role="button" data-id="P5" aria-label="Separa por tipo"><rect x="1150" y="258" width="212" height="104" rx="10" class="box"/><text x="1164" y="279" class="tag">AUTOMÁTICO</text><text x="1164" y="300" class="title">Separa por tipo</text><text x="1164" y="320" class="sub">Vídeo → pedidos/*.json</text><text x="1164" y="335" class="sub">Carrossel → renderiza</text><text x="1164" y="350" class="sub">direto em fila/</text></g>
+<g class="node k-auto" tabindex="0" role="button" data-id="P6" aria-label="Dispara a produção"><rect x="1390" y="258" width="212" height="104" rx="10" class="box"/><text x="1404" y="279" class="tag">AUTOMÁTICO</text><text x="1404" y="300" class="title">Dispara a produção</text><text x="1404" y="320" class="sub">Commita fila, pedidos e</text><text x="1404" y="335" class="sub">histórico e chama o</text><text x="1404" y="350" class="sub">workflow Gerar vídeos</text></g>
+<g class="node k-render" tabindex="0" role="button" data-id="P7" aria-label="Capas e prévia do feed"><rect x="1630" y="258" width="212" height="104" rx="10" class="box"/><text x="1644" y="279" class="tag">RENDER</text><text x="1644" y="300" class="title">Capas e prévia do feed</text><text x="1644" y="320" class="sub">capas_fila.py (1080×1920);</text><text x="1644" y="335" class="sub">feed.py; às segundas manda</text><text x="1644" y="350" class="sub">a prévia ao Telegram</text></g>
+<g class="node k-auto" tabindex="0" role="button" data-id="V1" aria-label="Lê pedidos/*.json"><rect x="190" y="446" width="212" height="104" rx="10" class="box"/><text x="204" y="467" class="tag">GERAR VÍDEOS</text><text x="204" y="488" class="title">Lê pedidos/*.json</text><text x="204" y="508" class="sub">gerar_videos.py: um vídeo</text><text x="204" y="523" class="sub">por roteiro, com horário</text><text x="204" y="538" class="sub">(quando) definido</text></g>
+<g class="node k-ia" tabindex="0" role="button" data-id="V2" aria-label="Narração"><rect x="430" y="446" width="212" height="104" rx="10" class="box"/><text x="444" y="467" class="tag">VOZ</text><text x="444" y="488" class="title">Narração</text><text x="444" y="508" class="sub">ElevenLabs ou Gemini; se</text><text x="444" y="523" class="sub">falhar, cai para a voz</text><text x="444" y="538" class="sub">grátis (Edge)</text></g>
+<g class="node k-ia" tabindex="0" role="button" data-id="V3" aria-label="Tempo das palavras"><rect x="670" y="446" width="212" height="104" rx="10" class="box"/><text x="684" y="467" class="tag">ÁUDIO</text><text x="684" y="488" class="title">Tempo das palavras</text><text x="684" y="508" class="sub">faster-whisper alinha cada</text><text x="684" y="523" class="sub">palavra; tratamento de</text><text x="684" y="538" class="sub">áudio da narração</text></g>
+<g class="node k-render" tabindex="0" role="button" data-id="V4" aria-label="Trilha por clima"><rect x="910" y="446" width="212" height="104" rx="10" class="box"/><text x="924" y="467" class="tag">ÁUDIO</text><text x="924" y="488" class="title">Trilha por clima</text><text x="924" y="508" class="sub">trilha.py monta trechos</text><text x="924" y="523" class="sub">(tensão, emoção, energia)</text><text x="924" y="538" class="sub">e abaixa quando há fala</text></g>
+<g class="node k-render" tabindex="0" role="button" data-id="V5" aria-label="Edição do vídeo"><rect x="1150" y="446" width="212" height="104" rx="10" class="box"/><text x="1164" y="467" class="tag">REMOTION</text><text x="1164" y="488" class="title">Edição do vídeo</text><text x="1164" y="508" class="sub">Motores Cortes, Estilo e</text><text x="1164" y="523" class="sub">Relançamento; cenas e</text><text x="1164" y="538" class="sub">legenda; 1080×1920</text></g>
+<g class="node k-render" tabindex="0" role="button" data-id="V6" aria-label="Entrega e capa"><rect x="1390" y="446" width="212" height="104" rx="10" class="box"/><text x="1404" y="467" class="tag">ACABAMENTO</text><text x="1404" y="488" class="title">Entrega e capa</text><text x="1404" y="508" class="sub">entrega.py: BT.709, H.264</text><text x="1404" y="523" class="sub">capa do 1º quadro e</text><text x="1404" y="538" class="sub">versão TikTok com capa</text></g>
+<g class="node k-ia" tabindex="0" role="button" data-id="R1" aria-label="Voz reserva volta"><rect x="1630" y="446" width="212" height="104" rx="10" class="box"/><text x="1644" y="467" class="tag">REFAZER VOZ</text><text x="1644" y="488" class="title">Voz reserva volta</text><text x="1644" y="508" class="sub">Saiu com voz reserva?</text><text x="1644" y="523" class="sub">revoz.yml 05:40 refaz com</text><text x="1644" y="538" class="sub">Gemini e troca o vídeo</text></g>
+<g class="node k-render" tabindex="0" role="button" data-id="C1" aria-label="Layout"><rect x="190" y="580" width="212" height="104" rx="10" class="box"/><text x="204" y="601" class="tag">CARROSSEL</text><text x="204" y="622" class="title">Layout</text><text x="204" y="642" class="sub">carrossel.py / estilo_ref:</text><text x="204" y="657" class="sub">capa, pílulas, card,</text><text x="204" y="672" class="sub">WhatsApp, passos, CTA</text></g>
+<g class="node k-ext" tabindex="0" role="button" data-id="C2" aria-label="Imagens e ícones"><rect x="430" y="580" width="212" height="104" rx="10" class="box"/><text x="444" y="601" class="tag">INGREDIENTES</text><text x="444" y="622" class="title">Imagens e ícones</text><text x="444" y="642" class="sub">Pexels, Pixabay, imagem</text><text x="444" y="657" class="sub">do Gemini, ícones Lucide;</text><text x="444" y="672" class="sub">registra o que já usou</text></g>
+<g class="node k-render" tabindex="0" role="button" data-id="C3" aria-label="Render dos slides"><rect x="670" y="580" width="212" height="104" rx="10" class="box"/><text x="684" y="601" class="tag">PLAYWRIGHT</text><text x="684" y="622" class="title">Render dos slides</text><text x="684" y="642" class="sub">HTML/CSS com fontes locais</text><text x="684" y="657" class="sub">→ JPG 1080×1350; Sera e</text><text x="684" y="672" class="sub">Pabllo recortados</text></g>
+<g class="node k-render" tabindex="0" role="button" data-id="C4" aria-label="Versão 9:16"><rect x="910" y="580" width="212" height="104" rx="10" class="box"/><text x="924" y="601" class="tag">TIKTOK</text><text x="924" y="622" class="title">Versão 9:16</text><text x="924" y="642" class="sub">Subpasta tiktok/ com os</text><text x="924" y="657" class="sub">mesmos slides em 9:16</text><text x="924" y="672" class="sub">para o post de fotos</text></g>
+<g class="node k-auto" tabindex="0" role="button" data-id="CN" aria-label="Gravação do Pabllo"><rect x="1150" y="580" width="212" height="104" rx="10" class="box"/><text x="1164" y="601" class="tag">CINEMA</text><text x="1164" y="622" class="title">Gravação do Pabllo</text><text x="1164" y="642" class="sub">Vídeo no Drive; a cada 15 min</text><text x="1164" y="657" class="sub">fazer_gravacao.py: legenda,</text><text x="1164" y="672" class="sub">cenário e edição da marca</text></g>
+<g class="node k-auto" tabindex="0" role="button" data-id="Q1" aria-label="Ciclo do publicador"><rect x="190" y="872" width="212" height="104" rx="10" class="box"/><text x="204" y="893" class="tag">AUTOMÁTICO</text><text x="204" y="914" class="title">Ciclo do publicador</text><text x="204" y="934" class="sub">Começa no minuto :05, ouve</text><text x="204" y="949" class="sub">o Telegram por ~50 min e</text><text x="204" y="964" class="sub">chama o próximo ciclo</text></g>
+<g class="node k-auto" tabindex="0" role="button" data-id="Q2" aria-label="Escolhe o que enviar"><rect x="430" y="872" width="212" height="104" rx="10" class="box"/><text x="444" y="893" class="tag">AUTOMÁTICO</text><text x="444" y="914" class="title">Escolhe o que enviar</text><text x="444" y="934" class="sub">Peça sem estado a até 26 h</text><text x="444" y="949" class="sub">do horário; espera a versão</text><text x="444" y="964" class="sub">melhor se faltar &gt; 10 h</text></g>
+<g class="node k-ext" tabindex="0" role="button" data-id="Q3" aria-label="Pedido de aprovação"><rect x="670" y="872" width="212" height="104" rx="10" class="box"/><text x="684" y="893" class="tag">TELEGRAM</text><text x="684" y="914" class="title">Pedido de aprovação</text><text x="684" y="934" class="sub">Manda vídeo ou fotos, a</text><text x="684" y="949" class="sub">legenda e o destino, com</text><text x="684" y="964" class="sub">✅ Publicar e ❌ Pular</text></g>
+<g class="node k-humano" tabindex="0" role="button" data-id="Q4" aria-label="Decide"><polygon points="1016.0,872 1122,924.0 1016.0,976 910,924.0" class="box"/><text x="1016.0" y="918.0" text-anchor="middle" class="tag">PABLLO</text><text x="1016.0" y="940.0" text-anchor="middle" class="title">Decide</text></g>
+<g class="node k-dado" tabindex="0" role="button" data-id="Q5" aria-label="✅ Fica agendada"><rect x="1150" y="872" width="212" height="104" rx="10" class="box"/><text x="1164" y="893" class="tag">AGENDADO</text><text x="1164" y="914" class="title">✅ Fica agendada</text><text x="1164" y="934" class="sub">status agendado; sai no</text><text x="1164" y="949" class="sub">horário definido (quando)</text><text x="1164" y="964" class="sub">em Brasília</text></g>
+<g class="node k-dado" tabindex="0" role="button" data-id="Q6" aria-label="❌ Pulada"><rect x="910" y="1006" width="212" height="104" rx="10" class="box"/><text x="924" y="1027" class="tag">PULADO</text><text x="924" y="1048" class="title">❌ Pulada</text><text x="924" y="1068" class="sub">status pulado; não volta</text><text x="924" y="1083" class="sub">a ser enviada</text></g>
+<g class="node k-dado" tabindex="0" role="button" data-id="Q7" aria-label="Silêncio = nada"><rect x="670" y="1006" width="212" height="104" rx="10" class="box"/><text x="684" y="1027" class="tag">SEM RESPOSTA</text><text x="684" y="1048" class="title">Silêncio = nada</text><text x="684" y="1068" class="sub">fica aguardando; o sistema</text><text x="684" y="1083" class="sub">nunca publica sozinho</text></g>
+<g class="node k-humano" tabindex="0" role="button" data-id="ST" aria-label="Stories, um a um"><rect x="190" y="1006" width="212" height="104" rx="10" class="box"/><text x="204" y="1027" class="tag">STORIES</text><text x="204" y="1048" class="title">Stories, um a um</text><text x="204" y="1068" class="sub">Prévia 14 h antes, ✅ por</text><text x="204" y="1083" class="sub">peça. Simples saem sozinhos;</text><text x="204" y="1098" class="sub">interativos: você posta</text></g>
+<g class="node k-auto" tabindex="0" role="button" data-id="B1" aria-label="Chegou a hora"><rect x="190" y="1194" width="212" height="104" rx="10" class="box"/><text x="204" y="1215" class="tag">NO HORÁRIO</text><text x="204" y="1236" class="title">Chegou a hora</text><text x="204" y="1256" class="sub">Peça agendada com horário</text><text x="204" y="1271" class="sub">vencido entra na rodada</text><text x="204" y="1286" class="sub">de publicação</text></g>
+<g class="node k-auto" tabindex="0" role="button" data-id="B2" aria-label="Anti-duplicado"><rect x="430" y="1194" width="212" height="104" rx="10" class="box"/><text x="444" y="1215" class="tag">PROTEÇÃO</text><text x="444" y="1236" class="title">Anti-duplicado</text><text x="444" y="1256" class="sub">Compara a legenda com o</text><text x="444" y="1271" class="sub">que já está no Instagram</text><text x="444" y="1286" class="sub">e não publica de novo</text></g>
+<g class="node k-ext" tabindex="0" role="button" data-id="B3" aria-label="API do Instagram"><rect x="670" y="1194" width="212" height="104" rx="10" class="box"/><text x="684" y="1215" class="tag">INSTAGRAM</text><text x="684" y="1236" class="title">API do Instagram</text><text x="684" y="1256" class="sub">Cria o contêiner de Reels</text><text x="684" y="1271" class="sub">ou carrossel, publica e</text><text x="684" y="1286" class="sub">guarda o ig_id</text></g>
+<g class="node k-ext" tabindex="0" role="button" data-id="B4" aria-label="Via Buffer"><rect x="910" y="1194" width="212" height="104" rx="10" class="box"/><text x="924" y="1215" class="tag">TIKTOK</text><text x="924" y="1236" class="title">Via Buffer</text><text x="924" y="1256" class="sub">Vídeo ou fotos 9:16 com</text><text x="924" y="1271" class="sub">legenda própria; a API do</text><text x="924" y="1286" class="sub">TikTok é a reserva</text></g>
+<g class="node k-dado" tabindex="0" role="button" data-id="B5" aria-label="Estado e aviso"><rect x="1150" y="1194" width="212" height="104" rx="10" class="box"/><text x="1164" y="1215" class="tag">REGISTRO</text><text x="1164" y="1236" class="title">Estado e aviso</text><text x="1164" y="1256" class="sub">estado.json vira publicado,</text><text x="1164" y="1271" class="sub">commit automático e aviso</text><text x="1164" y="1286" class="sub">no Telegram</text></g>
+<g class="node k-humano" tabindex="0" role="button" data-id="B6" aria-label="Instagram falhou"><rect x="430" y="1328" width="212" height="104" rx="10" class="box"/><text x="444" y="1349" class="tag">EXCEÇÃO</text><text x="444" y="1370" class="title">Instagram falhou</text><text x="444" y="1390" class="sub">Avisa no Telegram e passa</text><text x="444" y="1405" class="sub">para postagem manual;</text><text x="444" y="1420" class="sub">o TikTok segue</text></g>
+<g class="node k-ext" tabindex="0" role="button" data-id="G1" aria-label="Palavra-chave"><rect x="670" y="1516" width="212" height="104" rx="10" class="box"/><text x="684" y="1537" class="tag">COMENTÁRIOS</text><text x="684" y="1558" class="title">Palavra-chave</text><text x="684" y="1578" class="sub">A cada 60 s procura a</text><text x="684" y="1593" class="sub">palavra nos comentários</text><text x="684" y="1608" class="sub">dos posts ativos</text></g>
+<g class="node k-ext" tabindex="0" role="button" data-id="G2" aria-label="Direct e resposta"><rect x="910" y="1516" width="212" height="104" rx="10" class="box"/><text x="924" y="1537" class="tag">INSTAGRAM</text><text x="924" y="1558" class="title">Direct e resposta</text><text x="924" y="1578" class="sub">Private Reply com o link</text><text x="924" y="1593" class="sub">do material e resposta</text><text x="924" y="1608" class="sub">pública; 1 vez por pessoa</text></g>
+<g class="node k-render" tabindex="0" role="button" data-id="G3" aria-label="Material gratuito"><rect x="910" y="1650" width="212" height="104" rx="10" class="box"/><text x="924" y="1671" class="tag">GITHUB PAGES</text><text x="924" y="1692" class="title">Material gratuito</text><text x="924" y="1712" class="sub">Página em docs/m/&lt;slug&gt;/</text><text x="924" y="1727" class="sub">criada pelo planejador</text><text x="924" y="1742" class="sub">e entregue no direct</text></g>
+<g class="node k-dado" tabindex="0" role="button" data-id="G5" aria-label="Histórico do dia"><rect x="1150" y="1516" width="212" height="104" rx="10" class="box"/><text x="1164" y="1537" class="tag">REALIMENTA</text><text x="1164" y="1558" class="title">Histórico do dia</text><text x="1164" y="1578" class="sub">O que saiu entra em</text><text x="1164" y="1593" class="sub">historico.json e define o</text><text x="1164" y="1608" class="sub">que não repetir amanhã</text></g>
+<g class="node k-auto" tabindex="0" role="button" data-id="G4" aria-label="Backup do Instagram"><rect x="1630" y="1650" width="212" height="104" rx="10" class="box"/><text x="1644" y="1671" class="tag">SOB DEMANDA</text><text x="1644" y="1692" class="title">Backup do Instagram</text><text x="1644" y="1712" class="sub">ig_backup.py salva mídia,</text><text x="1644" y="1727" class="sub">legenda, data e métricas</text><text x="1644" y="1742" class="sub">(acionado à mão)</text></g>
+</svg>
+    </div>
+    <div class="detail" id="detalhe" aria-live="polite">
+      <span class="chip" id="d-tag">Como ler</span>
+      <h2 id="d-titulo">Clique em uma caixa do mapa</h2>
+      <p id="d-texto">Cada caixa é uma etapa real da automação. A cor da borda diz quem faz o trabalho; as linhas mostram para onde o resultado segue.</p>
+      <div class="files" id="d-arquivos"></div>
+    </div>
+  </section>
+
+  <ul class="legend" aria-label="Legenda">
+    <li class="k-humano"><i class="sw"></i> Decisão ou trabalho do Pabllo</li>
+    <li class="k-auto"><i class="sw"></i> Rotina automática (GitHub Actions)</li>
+    <li class="k-ia"><i class="sw"></i> Inteligência artificial (Gemini, vozes)</li>
+    <li class="k-render"><i class="sw"></i> Render (Remotion, Playwright, áudio)</li>
+    <li class="k-ext"><i class="sw"></i> Serviço externo (Telegram, Instagram, TikTok)</li>
+    <li class="k-dado"><i class="sw"></i> Arquivo ou registro</li>
+    <li><i class="solid"></i> fluxo principal</li>
+    <li><i class="dash"></i> exceção ou caminho paralelo</li>
+  </ul>
+
+  <div class="cards">
+    <section class="card pausa">
+      <h3>Situação hoje</h3>
+      <dl class="kv">
+        <dt>Estado</dt><dd>Pausada desde 09/11/2026</dd>
+        <dt>Planejador</dt><dd>Última fase sem horários: não cria peças</dd>
+        <dt>Rotinas</dt><dd>13 desligadas em 09/11, incluindo as 4 agendadas (planejar, publicar, refazer voz, cinema). Não reconfirmei hoje no GitHub.</dd>
+        <dt>Fila</dt><dd>Nenhuma peça pendente: nada dispara ao religar</dd>
+        <dt>Histórico</dt><dd>167 publicadas · 36 puladas · 9 canceladas</dd>
+        <dt>Guardadas</dt><dd>36 peças em <code>pausados/2026-11-09</code></dd>
+        <dt>Canva</dt><dd>Fora dos carrosséis desde 15/10</dd>
+      </dl>
+    </section>
+    <section class="card">
+      <h3>Travas de segurança</h3>
+      <ul>
+        <li>Aprovação ✅ por peça no Telegram. <span>Silêncio nunca publica.</span></li>
+        <li>Anti-duplicado: se a legenda já está no Instagram, não publica de novo.</li>
+        <li>O estado é salvo e o repositório é atualizado a cada ciclo, para não reenviar o que já foi.</li>
+        <li>Falha de envio é registrada e nunca repetida em laço.</li>
+        <li>Instagram falhou: avisa e passa para o manual, sem travar o TikTok.</li>
+        <li>Variedade: histórico de 300 títulos e revisão crítica antes de virar vídeo.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h3>Serviços e chaves</h3>
+      <ul>
+        <li><b>GitHub Actions</b> <span>executa tudo; GitHub Pages hospeda os materiais</span></li>
+        <li><b>Telegram</b> <span>aprovação e avisos</span></li>
+        <li><b>Instagram</b> <span>publicação, comentários e direct</span></li>
+        <li><b>Buffer</b> <span>TikTok; a API do TikTok é reserva</span></li>
+        <li><b>Gemini</b> <span>ideias, roteiros, revisão, voz e imagem</span></li>
+        <li><b>ElevenLabs, Pexels, Pixabay</b> <span>voz e imagens</span></li>
+        <li><b>Google Drive</b> <span>gravações do Pabllo</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>Mapa montado a partir dos workflows e scripts do repositório seraphim-publicador em 02/12/2026. Os textos do README antigo (“a cada 15 minutos”) estão desatualizados: o publicador hoje roda de hora em hora.</footer>
+</div>
+
+<script>
+(function () {
+  var D = {"E1": {"title": "Regras de fase", "tag": "CONFIGURAÇÃO", "kind": "dado", "text": "Define quantos vídeos e carrosséis saem por dia e em que horários, por fase, e quantos dias à frente o planejador trabalha (3). A última fase, de 09/11, está vazia: é isso que mantém o planejador parado.", "files": "planejamento.json"}, "E2": {"title": "Referências do Pabllo", "tag": "DIREÇÃO", "kind": "humano", "text": "O Pabllo manda referências de canal, vídeo ou perfil. Elas são registradas com o que copiar (técnica) e o que não copiar. Só o que ele aprova entra nos manuais.", "files": "estilos/referencias/"}, "E3": {"title": "Manuais de estilo", "tag": "DIREÇÃO", "kind": "humano", "text": "Um manual por formato. O planejador lê cortes.md e carrosseis.md todos os dias antes de escrever: mudou uma regra, o conteúdo do dia seguinte já segue. Regras que dependem de código ficam no motor Remotion e no carrossel.py.", "files": "estilos/cortes.md · estilos/carrosseis.md · estilos/direcao-criativa.md · estilos/paletas.json"}, "E4": {"title": "Histórico", "tag": "MEMÓRIA", "kind": "dado", "text": "Guarda título, formato, estrutura de cenas e funil de tudo que já foi feito, e as imagens já usadas. O planejador compara com os últimos 300 títulos e reveza formatos.", "files": "historico.json · imagens_usadas/"}, "E5": {"title": "Semana montada à mão", "tag": "MANUAL", "kind": "humano", "text": "Caminho manual: peças prontas entram direto na fila com data e hora, sem passar pelo planejador. Foi assim que as grades de semana (por exemplo 26/10) foram feitas.", "files": "scripts/enfileirar.py · scripts/grade_*.py"}, "P1": {"title": "Vê horários livres", "tag": "AUTOMÁTICO", "kind": "auto", "text": "Workflow agendado. Compara os horários da fase vigente com o que já existe na fila e separa quantos vídeos e carrosséis faltam em cada dia.", "files": ".github/workflows/planejar.yml · scripts/planejar.py"}, "P2": {"title": "Pesquisa ideias", "tag": "GEMINI + GOOGLE", "kind": "ia", "text": "Pede ao Gemini, com busca no Google, 12 ideias de curiosidades e novidades (últimas semanas) para donos de pequenos negócios. Serve de inspiração para os roteiros.", "files": "scripts/planejar.py · pesquisar_ideias()"}, "P3": {"title": "Escreve os roteiros", "tag": "GEMINI", "kind": "ia", "text": "Escreve roteiros de vídeo e textos de carrossel seguindo os manuais. Nos vídeos de meio de funil define uma palavra-chave e gera a página do material gratuito que o direct vai entregar.", "files": "scripts/planejar.py · scripts/material.py · docs/m/"}, "P4": {"title": "Revisão crítica", "tag": "GEMINI", "kind": "ia", "text": "Cada dia passa por uma segunda rodada de revisão antes de virar vídeo. validar_video recusa roteiro fora do padrão ou parecido com os últimos.", "files": "scripts/planejar.py · validar_video()"}, "P5": {"title": "Separa por tipo", "tag": "AUTOMÁTICO", "kind": "auto", "text": "Cada roteiro de vídeo vira um arquivo em pedidos/. Cada carrossel é renderizado na hora pelo motor de carrossel e já cai na fila.", "files": "pedidos/ · fila/"}, "P6": {"title": "Dispara a produção", "tag": "AUTOMÁTICO", "kind": "auto", "text": "Último passo do planejador: grava tudo no repositório e, se houver pedidos, aciona gerar-video.yml.", "files": ".github/workflows/planejar.yml"}, "P7": {"title": "Capas e prévia do feed", "tag": "RENDER", "kind": "render", "text": "Gera a capa de cada vídeo que ainda não tem e monta a grade do Instagram com os posts agendados dos próximos 7 dias.", "files": "scripts/capas_fila.py · scripts/feed.py · feed/"}, "V1": {"title": "Lê pedidos/*.json", "tag": "GERAR VÍDEOS", "kind": "auto", "text": "Roda no GitHub Actions e processa cada pedido. Ao terminar, grava na fila e chama o publicador.", "files": ".github/workflows/gerar-video.yml · scripts/gerar_videos.py"}, "V2": {"title": "Narração", "tag": "VOZ", "kind": "ia", "text": "A melhor voz com chave disponível. Se a cota acabar, usa a voz reserva e o vídeo é marcado para ser refeito depois. Kokoro existe como opção de teste.", "files": "scripts/fazer_video.py · voz_elevenlabs/voz_gemini/voz_edge"}, "V3": {"title": "Tempo das palavras", "tag": "ÁUDIO", "kind": "ia", "text": "Descobre quando cada palavra é falada para sincronizar texto, cortes e legenda; depois limpa o áudio da voz.", "files": "scripts/fazer_video.py · alinhar() · tratar_audio()"}, "V4": {"title": "Trilha por clima", "tag": "ÁUDIO", "kind": "render", "text": "Monta a trilha por trechos que seguem o clima de cada cena, com crossfade e sidechain (a música abaixa sozinha quando a voz fala).", "files": "scripts/trilha.py · musica/"}, "V5": {"title": "Edição do vídeo", "tag": "REMOTION", "kind": "render", "text": "O motor Remotion (React) renderiza o vídeo com cenas, tipografia, animações e legenda sincronizada. H.264 com CRF 19.", "files": "motor/src/ (Cortes, Estilo, Relancamento, SinalVivo) · npx remotion render"}, "V6": {"title": "Entrega e capa", "tag": "ACABAMENTO", "kind": "render", "text": "Ajusta cor e codificação para as redes não degradarem o vídeo, tira a capa e gera a versão do TikTok com a capa no primeiro quadro.", "files": "scripts/entrega.py · scripts/capa_no_video.py"}, "R1": {"title": "Voz reserva volta", "tag": "REFAZER VOZ", "kind": "ia", "text": "Os vídeos com voz reserva ficam listados em revoz/. Todo dia, logo depois de a cota do Gemini renovar, a rotina refaz primeiro os que saem antes e para quando a cota acaba. O publicador espera a versão nova se faltar mais de 10 horas.", "files": ".github/workflows/revoz.yml · scripts/revoz.py · revoz/"}, "C1": {"title": "Layout", "tag": "CARROSSEL", "kind": "render", "text": "Escolhe entre os tipos de slide do padrão aprovado (capa com foto ou objeto, lista numerada, card de produto, conversa de WhatsApp, comparação, passos, citação, perfil com CTA) e alterna escuros e claros.", "files": "scripts/carrossel.py · scripts/estilo_ref.py · estilos/carrosseis.md"}, "C2": {"title": "Imagens e ícones", "tag": "INGREDIENTES", "kind": "ext", "text": "Busca foto real, gera imagem quando precisa e usa ícones locais. Toda imagem usada é registrada para não repetir.", "files": "scripts/ingredientes.py · carrossel/icones · carrossel/sera"}, "C3": {"title": "Render dos slides", "tag": "PLAYWRIGHT", "kind": "render", "text": "O slide é uma página HTML renderizada pelo Chromium (Playwright) e exportada em JPG. É aqui que o Canva foi substituído em 15/10.", "files": "scripts/estilo_ref.py · carrossel/fontes · assets/pessoas"}, "C4": {"title": "Versão 9:16", "tag": "TIKTOK", "kind": "render", "text": "Cada carrossel sai também em formato vertical para o TikTok.", "files": "fila/<peça>/tiktok/"}, "CN": {"title": "Gravação do Pabllo", "tag": "CINEMA", "kind": "auto", "text": "O Pabllo grava no celular e envia ao Drive. A rotina olha a pasta a cada 15 minutos, transcreve, aplica cenário, legenda e a edição da marca e deixa na fila.", "files": ".github/workflows/cinema.yml · scripts/fazer_gravacao.py · scripts/buscar_drive.py"}, "Q1": {"title": "Ciclo do publicador", "tag": "AUTOMÁTICO", "kind": "auto", "text": "Cada execução puxa o repositório, confere respostas do Telegram a cada ~25 s e repete até 50 minutos. Antes de terminar aciona a próxima, para nunca ficar sem ninguém ouvindo.", "files": ".github/workflows/publicar.yml · scripts/publicar.py"}, "Q2": {"title": "Escolhe o que enviar", "tag": "AUTOMÁTICO", "kind": "auto", "text": "Percorre fila/ e envia para aprovação cada peça que ainda não tem estado e cujo horário está a até 26 horas. Se uma versão melhor (voz refeita) está a caminho e o post está longe, espera.", "files": "scripts/publicar.py · enviar_para_aprovacao()"}, "Q3": {"title": "Pedido de aprovação", "tag": "TELEGRAM", "kind": "ext", "text": "O bot envia a peça, a hora de saída, a legenda e para onde vai (Instagram e TikTok). Nada sai sem o toque do Pabllo.", "files": "TELEGRAM_TOKEN · TELEGRAM_CHAT_ID"}, "Q4": {"title": "Decide", "tag": "PABLLO", "kind": "humano", "text": "Decisão individual por peça. Aprovar uma não aprova outra.", "files": ""}, "Q5": {"title": "✅ Fica agendada", "tag": "AGENDADO", "kind": "dado", "text": "Depois do ✅ a peça só espera o horário. Se o horário já passou, o publicador manda na próxima rodada.", "files": "estado.json"}, "Q6": {"title": "❌ Pulada", "tag": "PULADO", "kind": "dado", "text": "A peça fica parada na fila e não é reenviada.", "files": "estado.json"}, "Q7": {"title": "Silêncio = nada", "tag": "SEM RESPOSTA", "kind": "dado", "text": "Sem toque em ✅, nada é publicado. É a trava principal do sistema.", "files": "estado.json"}, "ST": {"title": "Stories, um a um", "tag": "STORIES", "kind": "humano", "text": "Stories têm fluxo próprio: aprovação individual, e se o horário passou pede nova confirmação. Os com enquete, quiz ou pergunta nunca saem sozinhos: o Pabllo recebe a arte, o texto do adesivo e posta no app.", "files": "scripts/stories.py · scripts/stories_fluxo.py · stories/plano.json"}, "B1": {"title": "Chegou a hora", "tag": "NO HORÁRIO", "kind": "auto", "text": "A cada volta do ciclo, as peças agendadas cujo horário venceu são publicadas.", "files": "scripts/publicar.py · publicar_item()"}, "B2": {"title": "Anti-duplicado", "tag": "PROTEÇÃO", "kind": "auto", "text": "Se uma rodada anterior publicou e não salvou o estado, a legenda já existe no perfil: a peça é marcada como publicada e nada se repete, nem no TikTok.", "files": "scripts/publicar.py · ja_no_instagram()"}, "B3": {"title": "API do Instagram", "tag": "INSTAGRAM", "kind": "ext", "text": "Publica pela API do Instagram. Se falhar (por exemplo, chave vencida), não trava o resto: avisa no Telegram e passa para o modo manual.", "files": "IG_USER_ID · IG_TOKEN"}, "B4": {"title": "Via Buffer", "tag": "TIKTOK", "kind": "ext", "text": "O Buffer publica no TikTok com legenda e hashtags. Carrossel vira post de fotos. Quando há palavra-chave, a legenda manda comentar no Instagram.", "files": "BUFFER_TOKEN · scripts/buffer.py · scripts/tiktok.py"}, "B5": {"title": "Estado e aviso", "tag": "REGISTRO", "kind": "dado", "text": "Grava status, ig_id e horário, faz commit “estado: atualização automática” e remove os botões da mensagem.", "files": "estado.json · publicar_log.txt"}, "B6": {"title": "Instagram falhou", "tag": "EXCEÇÃO", "kind": "humano", "text": "Quando o Instagram automático falha, o sistema avisa e entrega a peça para o Pabllo postar. O TikTok não é bloqueado.", "files": "scripts/publicar.py · instagram_manual()"}, "G1": {"title": "Palavra-chave", "tag": "COMENTÁRIOS", "kind": "ext", "text": "Roda dentro do ciclo do publicador. Posts com palavra_chave no item.json são monitorados.", "files": "scripts/comentarios.py"}, "G2": {"title": "Direct e resposta", "tag": "INSTAGRAM", "kind": "ext", "text": "Resposta privada oficial (até 7 dias após o comentário) com o link do material, mais um “Te mandei no direct!” público.", "files": "IG_TOKEN (permissões de comentários e mensagens)"}, "G3": {"title": "Material gratuito", "tag": "GITHUB PAGES", "kind": "render", "text": "O material (checklist, guia) é uma página estática publicada pelo GitHub Pages.", "files": "scripts/material.py · docs/m/"}, "G5": {"title": "Histórico do dia", "tag": "REALIMENTA", "kind": "dado", "text": "Fecha o ciclo: o que foi publicado alimenta a memória do planejador.", "files": "historico.json"}, "G4": {"title": "Backup do Instagram", "tag": "SOB DEMANDA", "kind": "auto", "text": "Cópia de tudo que está no perfil, antes de mudanças grandes. Não apaga nada.", "files": "scripts/ig_backup.py · backup/instagram/"}, "FILA": {"title": "Fila de publicação", "tag": "FILA", "kind": "dado", "text": "Cada peça é uma pasta em fila/ com item.json (tipo, legenda, horário) e a mídia. O estado de cada uma (aguardando, agendado, publicado, pulado, cancelado) fica em estado.json. Hoje não há nenhuma peça pendente.", "files": "fila/ · estado.json"}};
+  var svg = document.getElementById('mapa');
+  var scroller = document.getElementById('scroller');
+  var els = { tag: document.getElementById('d-tag'), t: document.getElementById('d-titulo'), x: document.getElementById('d-texto'), f: document.getElementById('d-arquivos'), box: document.getElementById('detalhe') };
+  var KIND = { humano: 'gold', auto: 'blue', ia: 'violet', render: 'teal', ext: 'coral', dado: 'neutral' };
+  function pick(id) {
+    var d = D[id]; if (!d) return;
+    document.querySelectorAll('.node.sel').forEach(function (n) { n.classList.remove('sel'); });
+    var g = svg.querySelector('.node[data-id="' + id + '"]'); if (g) g.classList.add('sel');
+    els.tag.textContent = d.tag; els.t.textContent = d.title; els.x.textContent = d.text;
+    els.f.textContent = d.files ? 'Arquivos: ' + d.files : '';
+    els.box.style.setProperty('--kc', 'var(--' + (KIND[d.kind] || 'neutral') + ')');
+  }
+  svg.querySelectorAll('.node').forEach(function (n) {
+    n.addEventListener('click', function () { pick(n.getAttribute('data-id')); });
+    n.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(n.getAttribute('data-id')); } });
+  });
+  var w = 1560;
+  function setW(v) { w = Math.max(900, Math.min(2600, v)); svg.style.width = w + 'px'; }
+  document.getElementById('mais').addEventListener('click', function () { setW(w * 1.15); });
+  document.getElementById('menos').addEventListener('click', function () { setW(w / 1.15); });
+  document.getElementById('ajustar').addEventListener('click', function () { setW(scroller.clientWidth - 2); });
+  if (window.matchMedia && window.matchMedia('(max-width: 700px)').matches) setW(1300);
+})();
+</script>

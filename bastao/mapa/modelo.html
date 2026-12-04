@@ -1,0 +1,227 @@
+<title>Mapa da automação Seraphim</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Conceito: planta de uma fábrica de conteúdo. Fundo grafite da marca, ouro só para decisões humanas;
+   cada tipo de etapa tem uma cor própria e o resto é neutro. Esquema escuro de origem, claro como alternativa. */
+:root {
+  --bg: #0c0d10; --band: #14161b; --surface: #1b1e25; --ink: #eceae4; --muted: #a0a4ae; --edge: #7c8290; --rule: #2a2e37;
+  --gold: #f5a623; --blue: #7aa6ff; --violet: #b9a5ff; --teal: #4adcc0; --coral: #ff8a74; --neutral: #a4a9b5;
+  --ok: #4adcc0; --warn: #f5a623;
+  --font-d: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-b: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-m: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f4f6; --band: #e8eaee; --surface: #ffffff; --ink: #14161a; --muted: #565c68; --edge: #667082; --rule: #d3d6dd;
+    --gold: #b36a00; --blue: #2c59d1; --violet: #6a4bd4; --teal: #0a8671; --coral: #c3412c; --neutral: #5a6070;
+    --ok: #0a8671; --warn: #b36a00; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f3f4f6; --band: #e8eaee; --surface: #ffffff; --ink: #14161a; --muted: #565c68; --edge: #667082; --rule: #d3d6dd;
+  --gold: #b36a00; --blue: #2c59d1; --violet: #6a4bd4; --teal: #0a8671; --coral: #c3412c; --neutral: #5a6070;
+  --ok: #0a8671; --warn: #b36a00; color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-b); font-size: 15px; line-height: 1.55;
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 14px; }
+.eyebrow { font: 500 12px/1 var(--font-m); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 700 clamp(30px, 5vw, 48px)/1.05 var(--font-d); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+.lead { max-width: 68ch; color: var(--muted); margin: 0; font-size: 16px; }
+.state { display: inline-flex; align-items: center; gap: 10px; width: fit-content; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--warn); color: var(--warn); font: 600 13px/1 var(--font-b); }
+.state i { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); display: block; }
+
+/* faixa-resumo */
+.ribbon { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; counter-reset: s; }
+.ribbon li { background: var(--band); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 14px 16px; min-width: 0; display: grid; gap: 6px; align-content: start; }
+.ribbon b { font: 600 15px/1.2 var(--font-d); }
+.ribbon span { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.ribbon small { font: 500 11px/1 var(--font-m); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 980px) { .ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .ribbon { grid-template-columns: 1fr; } }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--kc); display: inline-block; }
+.legend .dash { width: 26px; border-top: 2px dashed var(--edge); display: inline-block; }
+.legend .solid { width: 26px; border-top: 2px solid var(--edge); display: inline-block; }
+
+.k-humano { --kc: var(--gold); } .k-auto { --kc: var(--blue); } .k-ia { --kc: var(--violet); }
+.k-render { --kc: var(--teal); } .k-ext { --kc: var(--coral); } .k-dado { --kc: var(--neutral); }
+
+/* mapa */
+.stage { border: 1px solid var(--rule); border-radius: 16px; background: var(--bg); overflow: hidden; }
+.tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-bottom: 1px solid var(--rule); background: var(--band); }
+.tools span { font-size: 13px; color: var(--muted); margin-right: auto; }
+.tools button { font: 600 13px/1 var(--font-b); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.tools button:hover { border-color: var(--edge); }
+.scroller { overflow: auto; max-height: 82vh; background: var(--bg); }
+#mapa { display: block; width: 1560px; height: auto; }
+#mapa text { font-family: var(--font-b); }
+.band { fill: var(--band); }
+.bandt { font: 700 13px var(--font-d) !important; letter-spacing: .05em; fill: var(--ink); }
+.bands { font: 500 11.5px var(--font-b) !important; fill: var(--muted); }
+.rowl { font: 600 10.5px var(--font-m) !important; letter-spacing: .1em; fill: var(--muted); }
+.node { cursor: pointer; outline: none; }
+.node .box { fill: var(--surface); stroke: var(--kc); stroke-width: 1.5; transition: fill .15s, stroke-width .15s; }
+.node:hover .box { stroke-width: 2.6; }
+.node.sel .box { fill: color-mix(in srgb, var(--kc) 14%, var(--surface)); stroke-width: 3; }
+.node:focus-visible .box { stroke-dasharray: 5 3; stroke-width: 3; }
+.node .tag { font: 600 10px var(--font-m) !important; letter-spacing: .1em; fill: var(--kc); }
+.node .title { font: 600 15px var(--font-d) !important; fill: var(--ink); }
+.node .sub { font: 400 12.2px var(--font-b) !important; fill: var(--muted); }
+.node .mono { font: 400 12.5px var(--font-m) !important; fill: var(--muted); }
+.edge { fill: none; stroke: var(--edge); stroke-width: 1.6; }
+.edge.dashed { stroke-dasharray: 6 5; }
+.setaf { fill: var(--edge); }
+.elabbg { fill: var(--bg); stroke: var(--rule); }
+.elab text { font: 600 11px var(--font-b) !important; fill: var(--muted); }
+
+/* painel de detalhe */
+.detail { position: sticky; bottom: 12px; z-index: 5; margin: 0 12px 12px; padding: 16px 18px; border-radius: 14px; background: var(--surface);
+  border: 1px solid var(--kc, var(--rule)); box-shadow: 0 8px 28px rgba(0,0,0,.28); display: grid; gap: 6px; }
+.detail .chip { font: 600 11px/1 var(--font-m); letter-spacing: .1em; color: var(--kc, var(--muted)); text-transform: uppercase; }
+.detail h2 { margin: 0; font: 600 20px/1.2 var(--font-d); }
+.detail p { margin: 0; max-width: 90ch; }
+.detail .files { font: 400 12.5px/1.5 var(--font-m); color: var(--muted); overflow-wrap: anywhere; }
+
+/* cartões finais */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.card { background: var(--band); border: 1px solid var(--rule); border-radius: 14px; padding: 18px 20px; min-width: 0; display: grid; gap: 10px; align-content: start; }
+.card h3 { margin: 0; font: 600 18px/1.2 var(--font-d); }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.card li { color: var(--ink); }
+.card li span { color: var(--muted); }
+.card.pausa { border-color: var(--warn); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+.kv dt { color: var(--muted); font-size: 13px; }
+.kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+code { font: 400 13px var(--font-m); background: var(--surface); border: 1px solid var(--rule); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Seraphim · Instagram e TikTok</div>
+    <h1>Mapa da automação</h1>
+    <p class="lead">Do tema do dia ao post publicado e à resposta no direct, em seis etapas e {{COUNT}} pontos. Clique em qualquer caixa para ver o que ela faz e quais arquivos mexem nela.</p>
+    <div class="state"><i></i> Pausada desde 09/11/2026, a pedido do Pabllo</div>
+  </header>
+
+  <ol class="ribbon" aria-label="Resumo das etapas">
+    <li><small>1 · Entradas</small><b>Regras e direção</b><span>Fases, manuais de estilo, referências e histórico alimentam tudo.</span></li>
+    <li><small>2 · Planejamento</small><b>Roteiros do dia</b><span>Todo dia às 07:15 o Gemini pesquisa, escreve e revisa os próximos 3 dias.</span></li>
+    <li><small>3 · Produção</small><b>Vídeo e carrossel</b><span>Voz, trilha e Remotion para vídeos; HTML e Playwright para carrosséis.</span></li>
+    <li><small>4 · Aprovação</small><b>Telegram</b><span>Cada peça chega com ✅ e ❌. Sem resposta, nada sai.</span></li>
+    <li><small>5 · Publicação</small><b>Instagram e TikTok</b><span>No horário marcado, com trava contra post repetido.</span></li>
+    <li><small>6 · Depois</small><b>Direct e memória</b><span>Palavra-chave vira material no direct; o que saiu entra no histórico.</span></li>
+  </ol>
+
+  <section aria-label="Mapa de fluxo" class="stage">
+    <div class="tools">
+      <span>Caixas contínuas são o fluxo principal; tracejadas são exceções ou caminhos paralelos.</span>
+      <button type="button" id="menos" aria-label="Diminuir o mapa">−</button>
+      <button type="button" id="mais" aria-label="Aumentar o mapa">+</button>
+      <button type="button" id="ajustar">Ajustar à tela</button>
+    </div>
+    <div class="scroller" id="scroller">
+{{SVG}}
+    </div>
+    <div class="detail" id="detalhe" aria-live="polite">
+      <span class="chip" id="d-tag">Como ler</span>
+      <h2 id="d-titulo">Clique em uma caixa do mapa</h2>
+      <p id="d-texto">Cada caixa é uma etapa real da automação. A cor da borda diz quem faz o trabalho; as linhas mostram para onde o resultado segue.</p>
+      <div class="files" id="d-arquivos"></div>
+    </div>
+  </section>
+
+  <ul class="legend" aria-label="Legenda">
+    <li class="k-humano"><i class="sw"></i> Decisão ou trabalho do Pabllo</li>
+    <li class="k-auto"><i class="sw"></i> Rotina automática (GitHub Actions)</li>
+    <li class="k-ia"><i class="sw"></i> Inteligência artificial (Gemini, vozes)</li>
+    <li class="k-render"><i class="sw"></i> Render (Remotion, Playwright, áudio)</li>
+    <li class="k-ext"><i class="sw"></i> Serviço externo (Telegram, Instagram, TikTok)</li>
+    <li class="k-dado"><i class="sw"></i> Arquivo ou registro</li>
+    <li><i class="solid"></i> fluxo principal</li>
+    <li><i class="dash"></i> exceção ou caminho paralelo</li>
+  </ul>
+
+  <div class="cards">
+    <section class="card pausa">
+      <h3>Situação hoje</h3>
+      <dl class="kv">
+        <dt>Estado</dt><dd>Pausada desde 09/11/2026</dd>
+        <dt>Planejador</dt><dd>Última fase sem horários: não cria peças</dd>
+        <dt>Rotinas</dt><dd>13 desligadas em 09/11, incluindo as 4 agendadas (planejar, publicar, refazer voz, cinema). Não reconfirmei hoje no GitHub.</dd>
+        <dt>Fila</dt><dd>Nenhuma peça pendente: nada dispara ao religar</dd>
+        <dt>Histórico</dt><dd>167 publicadas · 36 puladas · 9 canceladas</dd>
+        <dt>Guardadas</dt><dd>36 peças em <code>pausados/2026-11-09</code></dd>
+        <dt>Canva</dt><dd>Fora dos carrosséis desde 15/10</dd>
+      </dl>
+    </section>
+    <section class="card">
+      <h3>Travas de segurança</h3>
+      <ul>
+        <li>Aprovação ✅ por peça no Telegram. <span>Silêncio nunca publica.</span></li>
+        <li>Anti-duplicado: se a legenda já está no Instagram, não publica de novo.</li>
+        <li>O estado é salvo e o repositório é atualizado a cada ciclo, para não reenviar o que já foi.</li>
+        <li>Falha de envio é registrada e nunca repetida em laço.</li>
+        <li>Instagram falhou: avisa e passa para o manual, sem travar o TikTok.</li>
+        <li>Variedade: histórico de 300 títulos e revisão crítica antes de virar vídeo.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h3>Serviços e chaves</h3>
+      <ul>
+        <li><b>GitHub Actions</b> <span>executa tudo; GitHub Pages hospeda os materiais</span></li>
+        <li><b>Telegram</b> <span>aprovação e avisos</span></li>
+        <li><b>Instagram</b> <span>publicação, comentários e direct</span></li>
+        <li><b>Buffer</b> <span>TikTok; a API do TikTok é reserva</span></li>
+        <li><b>Gemini</b> <span>ideias, roteiros, revisão, voz e imagem</span></li>
+        <li><b>ElevenLabs, Pexels, Pixabay</b> <span>voz e imagens</span></li>
+        <li><b>Google Drive</b> <span>gravações do Pabllo</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>Mapa montado a partir dos workflows e scripts do repositório seraphim-publicador em 02/12/2026. Os textos do README antigo (“a cada 15 minutos”) estão desatualizados: o publicador hoje roda de hora em hora.</footer>
+</div>
+
+<script>
+(function () {
+  var D = {{DETAILS}};
+  var svg = document.getElementById('mapa');
+  var scroller = document.getElementById('scroller');
+  var els = { tag: document.getElementById('d-tag'), t: document.getElementById('d-titulo'), x: document.getElementById('d-texto'), f: document.getElementById('d-arquivos'), box: document.getElementById('detalhe') };
+  var KIND = { humano: 'gold', auto: 'blue', ia: 'violet', render: 'teal', ext: 'coral', dado: 'neutral' };
+  function pick(id) {
+    var d = D[id]; if (!d) return;
+    document.querySelectorAll('.node.sel').forEach(function (n) { n.classList.remove('sel'); });
+    var g = svg.querySelector('.node[data-id="' + id + '"]'); if (g) g.classList.add('sel');
+    els.tag.textContent = d.tag; els.t.textContent = d.title; els.x.textContent = d.text;
+    els.f.textContent = d.files ? 'Arquivos: ' + d.files : '';
+    els.box.style.setProperty('--kc', 'var(--' + (KIND[d.kind] || 'neutral') + ')');
+  }
+  svg.querySelectorAll('.node').forEach(function (n) {
+    n.addEventListener('click', function () { pick(n.getAttribute('data-id')); });
+    n.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(n.getAttribute('data-id')); } });
+  });
+  var w = 1560;
+  function setW(v) { w = Math.max(900, Math.min(2600, v)); svg.style.width = w + 'px'; }
+  document.getElementById('mais').addEventListener('click', function () { setW(w * 1.15); });
+  document.getElementById('menos').addEventListener('click', function () { setW(w / 1.15); });
+  document.getElementById('ajustar').addEventListener('click', function () { setW(scroller.clientWidth - 2); });
+  if (window.matchMedia && window.matchMedia('(max-width: 700px)').matches) setW(1300);
+})();
+</script>
