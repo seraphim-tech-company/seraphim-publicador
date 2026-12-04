@@ -217,11 +217,11 @@ Mapa visual interativo: `bastao/mapa/mapa-automacao.html` (abra no navegador). O
 
 ### 6.4 Segredos (somente os NOMES; valores nunca)
 
-**Presentes no repositório em 03/12/2026 (13):** `BUFFER_TOKEN`, `CANVA_CLIENT_SECRET`, `CANVA_REFRESH`, `DRIVE_FOLDER_ID`, `GEMINI_API_KEY`, `GH_PAT`, `IG_TOKEN`, `PIXABAY_API_KEY`, `TELEGRAM_CHAT_ID`, `TELEGRAM_TOKEN`, `TESTE_PAT`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`.
+**Presentes no repositório em 03/12/2026 (12):** `BUFFER_TOKEN`, `CANVA_CLIENT_SECRET`, `CANVA_REFRESH`, `DRIVE_FOLDER_ID`, `GEMINI_API_KEY`, `GH_PAT`, `IG_TOKEN`, `PIXABAY_API_KEY`, `TELEGRAM_CHAT_ID`, `TELEGRAM_TOKEN`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`.
 
 **Usados pelos workflows mas NÃO cadastrados (já era assim antes da transferência):** `IG_USER_ID` (o código assume `me` quando vazio), `PEXELS_API_KEY` (só alguns fluxos de imagem), `ELEVENLABS_API_KEY` e `ELEVENLABS_VOICE_ID` (sem eles a voz cai para o Gemini, a aprovada), `FIGMA_TOKEN` (legado). Antes de religar, confirme se algum desses é necessário para o que ele quer rodar.
 
-`TESTE_PAT` não é um token: é sobra de um teste do `canva.yml` (guarda só o texto `ok`) e pode ser apagado.
+`TESTE_PAT` (sobra de um teste do `canva.yml`, guardava só o texto `ok`) foi **apagado em 03/12/2026**. O `canva.yml` (desativado), na ação `pat`, recria esse segredo se for executado; não rode essa ação.
 
 O workflow só consegue ler quem estiver declarado em `env:` do passo. Se acrescentar uma integração, declare ali.
 
@@ -415,7 +415,7 @@ Ele pediu "mais ritmo" e depois pausou por vídeos repetidos. Compromisso natura
 7. Testar `IG_TOKEN` com `ig-teste.yml` antes de qualquer publicação.
 8. Confirmar com ele quais funcionalidades do AutoFlow podem ser ditas (a lista está vazia).
 9. (Feito em 03/12/2026) Endereços de retorno do TikTok e do Canva cadastrados e `REDIRECT` atualizado. Falta apenas testar uma autorização real, se um dia for preciso reautorizar.
-10. Apagar o segredo `TESTE_PAT` (sobra de teste; nenhum workflow depende dele além do `canva.yml`, que só o grava). Decisão do Pabllo.
+10. (Feito em 03/12/2026) Segredo `TESTE_PAT` apagado; restam 12 segredos.
 
 ---
 
