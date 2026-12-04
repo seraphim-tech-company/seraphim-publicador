@@ -15,7 +15,7 @@ from pathlib import Path
 
 API = "https://api.buffer.com"
 TOKEN = os.environ.get("BUFFER_TOKEN", "")
-REPO = os.environ.get("GITHUB_REPOSITORY", "pablloleviev/seraphim-publicador")
+REPO = os.environ.get("GITHUB_REPOSITORY", "seraphim-tech-company/seraphim-publicador")
 RAIZ = Path(__file__).resolve().parent.parent
 
 

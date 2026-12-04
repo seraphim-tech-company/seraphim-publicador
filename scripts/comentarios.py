@@ -8,7 +8,7 @@ Cada pessoa recebe uma vez por post.
 
 A palavra-chave e o material ficam no item.json do post na fila:
     "palavra_chave": "CHECKLIST",
-    "material_url": "https://pablloleviev.github.io/seraphim-publicador/m/checklist-orcamento/",
+    "material_url": "https://seraphim-tech-company.github.io/seraphim-publicador/m/checklist-orcamento/",
     "material_titulo": "Checklist do orçamento que não se perde"
 
 Precisa do IG_TOKEN com as permissões instagram_business_manage_comments e instagram_business_manage_messages.

@@ -25,7 +25,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 FILA = RAIZ / "fila"
 ESTADO = RAIZ / "estado.json"
-REPO = os.environ.get("GITHUB_REPOSITORY", "pablloleviev/seraphim-publicador")
+REPO = os.environ.get("GITHUB_REPOSITORY", "seraphim-tech-company/seraphim-publicador")
 BRANCH = os.environ.get("GITHUB_REF_NAME", "main")
 TG = os.environ.get("TELEGRAM_TOKEN", "")
 CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")

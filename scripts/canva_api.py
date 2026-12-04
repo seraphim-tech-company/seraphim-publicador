@@ -20,7 +20,7 @@ def _salvar_refresh(rt):
     """o Canva troca o refresh a cada uso: guarda o novo como segredo do GitHub (criptografado)"""
     env = dict(os.environ, GH_TOKEN=os.environ.get("GH_PAT", ""))
     r = subprocess.run(["gh", "secret", "set", "CANVA_REFRESH", "--body", rt, "--repo",
-                        os.environ.get("GITHUB_REPOSITORY", "pablloleviev/seraphim-publicador")], env=env, capture_output=True, text=True)
+                        os.environ.get("GITHUB_REPOSITORY", "seraphim-tech-company/seraphim-publicador")], env=env, capture_output=True, text=True)
     if r.returncode != 0:
         raise RuntimeError(f"não salvou o refresh no GitHub (GH_PAT sem permissão de Secrets: escrita?): {r.stderr[:300]}")
     print("refresh salvo no GitHub")

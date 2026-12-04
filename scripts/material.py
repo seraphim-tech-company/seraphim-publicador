@@ -3,7 +3,7 @@ Gera a página do material gratuito entregue por palavra-chave (GitHub Pages, gr
 
     material.gerar({"slug": "checklist-orcamento", "titulo": "...", "subtitulo": "...",
                     "itens": [{"titulo": "...", "texto": "..."}], "dica": "...", "autoflow": False})
-    -> "https://pablloleviev.github.io/seraphim-publicador/m/checklist-orcamento/"
+    -> "https://seraphim-tech-company.github.io/seraphim-publicador/m/checklist-orcamento/"
 
 A página fica em docs/m/<slug>/index.html (o GitHub Pages publica a pasta docs/).
 """
@@ -14,7 +14,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 DOCS = RAIZ / "docs"
-BASE = "https://pablloleviev.github.io/seraphim-publicador"
+BASE = "https://seraphim-tech-company.github.io/seraphim-publicador"
 INSTAGRAM = INSTAGRAM_URL
 
 

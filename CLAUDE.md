@@ -6,6 +6,7 @@
 1. **Nada é publicado sem o ✅ do Pabllo, peça por peça, no Telegram.** Silêncio nunca publica. Stories também são individuais.
 2. **A automação está PAUSADA desde 09/11/2026.** Só religue se ele pedir, e **sempre com data de início e de fim** (fase final vazia em `planejamento.json`).
 3. **Repositório público: nunca coloque segredo, token, chave ou dado pessoal sensível** em arquivo, commit, log ou chat. Segredos ficam só nos Secrets do GitHub.
+   Repositório: `seraphim-tech-company/seraphim-publicador` (organização; antes era `pablloleviev/...`). Não apague `pablloleviev/pablloleviev.github.io` (redirecionamento dos links antigos) e não ative proteção de branch na `main` sem liberar o robô.
 4. **Commits e PRs sem assinatura do Claude** (nada de `Co-Authored-By`, "Generated with Claude Code" ou link de sessão).
 5. Nada de número, estatística, cliente ou funcionalidade inventados. Funcionalidades do AutoFlow só as confirmadas em `estilos/autoflow.md`.
 6. Não copie arte, texto ou marca de outros criadores.

@@ -23,7 +23,7 @@
 7. Antes de agir, **leia o estado real** (seção 14, comandos de checagem). Este documento é de 03/12/2026; o repositório pode ter mudado depois.
 
 Primeira mensagem sugerida a um novo chat do Claude:
-> "Leia `CLAUDE.md` e `PASSAGEM_DE_BASTAO.md` no repositório `pablloleviev/seraphim-publicador`. Confirme o estado atual (pausado ou não) e me diga em 5 linhas o que você entendeu antes de mexer em qualquer coisa."
+> "Leia `CLAUDE.md` e `PASSAGEM_DE_BASTAO.md` no repositório `seraphim-tech-company/seraphim-publicador`. Confirme o estado atual (pausado ou não) e me diga em 5 linhas o que você entendeu antes de mexer em qualquer coisa."
 
 ---
 
@@ -69,7 +69,7 @@ Primeira mensagem sugerida a um novo chat do Claude:
 
 - **Pausa total desde 09/11/2026** (pedido do Pabllo: "não vamos postar vídeos esta semana"; "ele postou vídeos repetidos"; "quero que pause tudo, ainda está chegando").
 - `planejamento.json`: a última fase (a partir de 2026-11-09) tem `videos: []` e `carrosseis: []`. É isso que impede o planejador de criar conteúdo.
-- Os workflows foram desativados no GitHub em 09/11 (13 deles). **Não consegui reverificar quais**: o token do `gh` no meu ambiente está inválido. A lista real está em *GitHub → Actions* (workflows desativados aparecem marcados).
+- **Workflows (conferido em 03/12 pelo agente do Pabllo após a transferência):** 13 desativados (incluem `planejar`, `publicar`, `revoz`, `cinema` e `gerar-video`) e 15 ativos. Entre os ativos **não há agendamento**; o único que dispara sozinho é `musicas.yml`, quando muda `musica/candidatas.json`. Os 13 continuam desativados. A lista exata está em *GitHub → Actions*.
 - **A fila está limpa.** `fila/` tem 180 pastas, todas com entrada em `estado.json` (167 publicadas, 36 puladas, 9 canceladas), exceto `.gitkeep`. Nada dispara ao religar. Os 36 itens retirados na pausa foram guardados em `pausados/2026-11-09/` (não estão na fila).
 - Último commit: 09/11/2026, "Pausa total: encerra pendências antigas para nada disparar ao religar".
 - **Aviso do GitHub:** em repositório público, workflows agendados são desativados automaticamente depois de **60 dias sem atividade no repositório**. A contagem começa em 09/11, então por volta de **08/01/2027** os agendamentos que ainda estiverem ligados podem se desligar sozinhos. Ao religar, confira se estão ativos.
@@ -149,6 +149,7 @@ Primeira mensagem sugerida a um novo chat do Claude:
 | 13/11 | Pesquisa de substitutos para Canva/CapCut (relatório entregue em Claude Doc). **Decisão do Pabllo: manter tudo como está e continuar pagando o Canva.** |
 | 02/12 | Mapa de fluxo da automação (artefato publicado; arquivo em `bastao/mapa/`). |
 | 03/12 | Pergunta dele: "tudo isso mora em um único repositório? Posso alimentar outros chats e não depender só de você?" Resposta: **sim**, com as ressalvas das seções 0 e 12. Este arquivo foi escrito em seguida. |
+| 03/12 (noite) | O Pabllo **transferiu o repositório para a organização `seraphim-tech-company`** (feito por outro agente dele); links antigos de páginas ficaram cobertos por redirecionamento em `pablloleviev.github.io`. Este arquivo e os endereços do código foram atualizados em seguida. |
 
 ---
 
@@ -216,7 +217,11 @@ Mapa visual interativo: `bastao/mapa/mapa-automacao.html` (abra no navegador). O
 
 ### 6.4 Segredos (somente os NOMES; valores nunca)
 
-`TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID`, `IG_USER_ID`, `IG_TOKEN`, `BUFFER_TOKEN`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `GEMINI_API_KEY`, `PEXELS_API_KEY`, `PIXABAY_API_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `DRIVE_FOLDER_ID`, e (legado) `CANVA_CLIENT_SECRET`, `CANVA_REFRESH`, `GH_PAT`, `FIGMA_TOKEN`.
+**Presentes no repositório em 03/12/2026 (13):** `BUFFER_TOKEN`, `CANVA_CLIENT_SECRET`, `CANVA_REFRESH`, `DRIVE_FOLDER_ID`, `GEMINI_API_KEY`, `GH_PAT`, `IG_TOKEN`, `PIXABAY_API_KEY`, `TELEGRAM_CHAT_ID`, `TELEGRAM_TOKEN`, `TESTE_PAT`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`.
+
+**Usados pelos workflows mas NÃO cadastrados (já era assim antes da transferência):** `IG_USER_ID` (o código assume `me` quando vazio), `PEXELS_API_KEY` (só alguns fluxos de imagem), `ELEVENLABS_API_KEY` e `ELEVENLABS_VOICE_ID` (sem eles a voz cai para o Gemini, a aprovada), `FIGMA_TOKEN` (legado). Antes de religar, confirme se algum desses é necessário para o que ele quer rodar.
+
+`TESTE_PAT` não é um token: é sobra de um teste do `canva.yml` (guarda só o texto `ok`) e pode ser apagado.
 
 O workflow só consegue ler quem estiver declarado em `env:` do passo. Se acrescentar uma integração, declare ali.
 
@@ -343,7 +348,11 @@ Gemini é chamado por HTTP direto (modelos listados em `modelos_texto()`), com t
 - **Cota grátis do Gemini** acaba durante o dia: por isso a voz reserva + `revoz.yml` às 05:40.
 - **Cron do GitHub** atrasa e pula execuções; o publicador se re-dispara por isso. Se tudo parar, *Run workflow* em `publicar.yml`.
 - **60 dias sem commit em repositório público** desliga cron automaticamente.
-- **Repositório público:** é o que dá Actions grátis e GitHub Pages grátis. Se virar privado, os minutos de Actions passam a ser limitados (a geração paralela de vídeo consome muito) e as páginas de material podem exigir plano pago. Além disso, **as fotos em `assets/pessoas/` já estão públicas**; se ele quiser privacidade, é uma decisão dele, com custo.
+- **Repositório público e na organização:** desde 03/12/2026 o projeto está em `seraphim-tech-company/seraphim-publicador` (antes `pablloleviev/...`). Público é o que dá Actions e GitHub Pages grátis; se virar privado, os minutos de Actions passam a ser limitados (a geração paralela de vídeo consome muito) e as páginas de material saem do ar no plano gratuito. As fotos em `assets/pessoas/` estão públicas; privacidade é decisão dele, com custo.
+- **Transferência (03/12/2026):** os links antigos do repositório são redirecionados pelo GitHub. As páginas `pablloleviev.github.io/seraphim-publicador/...` **não** são, então existe o repositório `pablloleviev/pablloleviev.github.io` só com páginas "Página movida" que apontam para o endereço novo (29 endereços testados). **Não apague esse repositório enquanto houver links divulgados, e nunca crie outro repositório chamado `seraphim-publicador` na conta pessoal** (quebra o redirecionamento do GitHub).
+- **Organização `seraphim-tech-company`:** membros são o Pabllo, `ximenesdev` (administrador) e `gabrielfoletto12` (só leitura). Quem tem escrita consegue, editando um workflow, ler os segredos: dê escrita só a quem precisa. **Não ative proteção de branch exigindo pull request na `main`** sem liberar o robô, porque ele grava o `estado.json` direto na `main`.
+- **Endereços fixos que ainda apontam para o dono antigo e foram deixados de propósito:** `REDIRECT` em `scripts/canva_api.py` e em `scripts/tiktok.py`. Eles estão cadastrados nos painéis do TikTok e do Canva com o endereço antigo; trocar só no código quebraria a autorização (OAuth). Troque **os dois juntos**: primeiro cadastre o endereço novo no painel, depois altere o código. Os dois fluxos são manuais/legado e o token do TikTok já está guardado.
+- **Remotion:** a organização tem 3 membros, exatamente o limite gratuito. Se entrar mais gente, é preciso licença.
 - **`README.md` da raiz está desatualizado** (diz "a cada 15 minutos"; hoje é um ciclo de ~50 min por hora). Vale atualizá-lo apontando para este arquivo.
 - **Segurança do estado:** `estado.json` é escrito por vários jobs; o `git pull --rebase -X theirs` resolve a maioria dos conflitos, mas já deu trabalho. Não edite `estado.json` à mão com o publicador rodando.
 
@@ -388,7 +397,7 @@ Ele pediu "mais ritmo" e depois pausou por vídeos repetidos. Compromisso natura
 - **Voz:** Gemini (aprovada) > ElevenLabs > Edge > Kokoro.
 - **Vídeo:** Remotion (grátis até 3 pessoas).
 - **TikTok:** Buffer.
-- **Hospedagem:** GitHub (repositório público, Actions e Pages grátis).
+- **Hospedagem:** GitHub, organização `seraphim-tech-company` (repositório público, Actions e Pages grátis).
 - **Meta:** API do Instagram com chave que vence (testar).
 
 **Sobre "dependo só de você?"** (pergunta dele em 03/12): a lógica do projeto, as regras, os manuais, o estado e este arquivo vivem **no repositório**. Qualquer chat ou agente com acesso ao repositório pode continuar. O que **não** vive no repositório: os segredos (ficam nos Secrets do GitHub), a memória pessoal dele (fica na memória compartilhada do Claude), e a **permissão de operar o GitHub** (precisa de login/token válido).
@@ -405,13 +414,16 @@ Ele pediu "mais ritmo" e depois pausou por vídeos repetidos. Compromisso natura
 6. Reverificar quais workflows estão realmente desativados (Actions no GitHub).
 7. Testar `IG_TOKEN` com `ig-teste.yml` antes de qualquer publicação.
 8. Confirmar com ele quais funcionalidades do AutoFlow podem ser ditas (a lista está vazia).
+9. Cadastrar o endereço novo (`seraphim-tech-company`) como retorno no painel do TikTok e no do Canva e, só depois, trocar `REDIRECT` em `scripts/tiktok.py` e `scripts/canva_api.py` (seção 9).
+10. Apagar o segredo `TESTE_PAT` (sobra de teste).
+11. Decidir se `gabrielfoletto12` ganha escrita (hoje só leitura; ver risco na seção 9).
 
 ---
 
 ## 14. Comandos de checagem (cole e rode ao assumir)
 
 ```bash
-git clone https://github.com/pablloleviev/seraphim-publicador && cd seraphim-publicador
+git clone https://github.com/seraphim-tech-company/seraphim-publicador && cd seraphim-publicador
 git log --oneline -10
 python3 - <<'E'
 import json, collections
