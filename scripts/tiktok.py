@@ -15,7 +15,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 ARQ = RAIZ / "tiktok_token.enc"
 KEY = os.environ.get("TIKTOK_CLIENT_KEY", "").strip()
 SECRET = os.environ.get("TIKTOK_CLIENT_SECRET", "").strip()
-REDIRECT = "https://github.com/pablloleviev/seraphim-publicador"
+REDIRECT = "https://github.com/seraphim-tech-company/seraphim-publicador"
 API = "https://open.tiktokapis.com"
 # enquanto o app não passa na auditoria do TikTok, só é permitido postar como privado
 PRIVACIDADE = os.environ.get("TIKTOK_PRIVACIDADE", "SELF_ONLY")

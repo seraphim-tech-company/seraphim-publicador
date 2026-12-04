@@ -12,7 +12,7 @@ from pathlib import Path
 API = "https://api.canva.com/rest/v1"
 CID = os.environ.get("CANVA_CLIENT_ID", "OC-AaFKcEUDqxNX")
 CSEC = os.environ.get("CANVA_CLIENT_SECRET", "")
-REDIRECT = "https://pablloleviev.github.io/seraphim-publicador/canva/"
+REDIRECT = "https://seraphim-tech-company.github.io/seraphim-publicador/canva/"
 _token = None
 
 
