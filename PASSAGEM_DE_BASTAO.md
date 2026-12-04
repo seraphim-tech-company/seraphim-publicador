@@ -350,7 +350,7 @@ Gemini é chamado por HTTP direto (modelos listados em `modelos_texto()`), com t
 - **60 dias sem commit em repositório público** desliga cron automaticamente.
 - **Repositório público e na organização:** desde 03/12/2026 o projeto está em `seraphim-tech-company/seraphim-publicador` (antes `pablloleviev/...`). Público é o que dá Actions e GitHub Pages grátis; se virar privado, os minutos de Actions passam a ser limitados (a geração paralela de vídeo consome muito) e as páginas de material saem do ar no plano gratuito. As fotos em `assets/pessoas/` estão públicas; privacidade é decisão dele, com custo.
 - **Transferência (03/12/2026):** os links antigos do repositório são redirecionados pelo GitHub. As páginas `pablloleviev.github.io/seraphim-publicador/...` **não** são, então existe o repositório `pablloleviev/pablloleviev.github.io` só com páginas "Página movida" que apontam para o endereço novo (29 endereços testados). **Não apague esse repositório enquanto houver links divulgados, e nunca crie outro repositório chamado `seraphim-publicador` na conta pessoal** (quebra o redirecionamento do GitHub).
-- **Organização `seraphim-tech-company`:** membros são o Pabllo, `ximenesdev` (administrador) e `gabrielfoletto12` (só leitura). Quem tem escrita consegue, editando um workflow, ler os segredos: dê escrita só a quem precisa. **Não ative proteção de branch exigindo pull request na `main`** sem liberar o robô, porque ele grava o `estado.json` direto na `main`.
+- **Organização `seraphim-tech-company`:** membros são o Pabllo, `ximenesdev` (administrador) e `gabrielfoletto12` (administrador do repositório, um nível abaixo do dono; membro da organização, não dono). Quem tem escrita consegue, editando um workflow, ler os segredos: dê escrita só a quem precisa. **Não ative proteção de branch exigindo pull request na `main`** sem liberar o robô, porque ele grava o `estado.json` direto na `main`.
 - **Endereços fixos que ainda apontam para o dono antigo e foram deixados de propósito:** `REDIRECT` em `scripts/canva_api.py` e em `scripts/tiktok.py`. Eles estão cadastrados nos painéis do TikTok e do Canva com o endereço antigo; trocar só no código quebraria a autorização (OAuth). Troque **os dois juntos**: primeiro cadastre o endereço novo no painel, depois altere o código. Os dois fluxos são manuais/legado e o token do TikTok já está guardado.
 - **Remotion:** a organização tem 3 membros, exatamente o limite gratuito. Se entrar mais gente, é preciso licença.
 - **`README.md` da raiz está desatualizado** (diz "a cada 15 minutos"; hoje é um ciclo de ~50 min por hora). Vale atualizá-lo apontando para este arquivo.
@@ -416,7 +416,6 @@ Ele pediu "mais ritmo" e depois pausou por vídeos repetidos. Compromisso natura
 8. Confirmar com ele quais funcionalidades do AutoFlow podem ser ditas (a lista está vazia).
 9. Cadastrar o endereço novo (`seraphim-tech-company`) como retorno no painel do TikTok e no do Canva e, só depois, trocar `REDIRECT` em `scripts/tiktok.py` e `scripts/canva_api.py` (seção 9).
 10. Apagar o segredo `TESTE_PAT` (sobra de teste).
-11. Decidir se `gabrielfoletto12` ganha escrita (hoje só leitura; ver risco na seção 9).
 
 ---
 
